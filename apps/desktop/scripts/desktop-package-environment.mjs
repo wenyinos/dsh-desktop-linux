@@ -83,7 +83,7 @@ export function loadDesktopPackageEnvironment(platform, environment = process.en
     : /^DSH_DESKTOP_MACOS_(?:SIGNATURE_CACHE_DIR|PACK_CONCURRENCY|ZIP_COMPRESSION_LEVEL|DOWNLOAD_PROXY|NOTARIZATION_PROXY)$/u
   const settings = readSettings(path, name => {
     if (platform === 'linux') return PUBLIC_SETTING.test(name) || LINUX_SETTING.test(name)
-    if (platform === 'freebsd') return FREEBSD_SETTING.test(name)
+    if (platform === 'freebsd') return SHARED_SETTING.test(name) || FREEBSD_SETTING.test(name)
     if (preset === undefined) return SHARED_SETTING.test(name) || platformSetting.test(name)
     return PUBLIC_SETTING.test(name) || publicPlatformSetting.test(name)
   })
