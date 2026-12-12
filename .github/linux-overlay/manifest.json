@@ -286,6 +286,14 @@
     "packages/util/ripgrep/src/index.ts": {
       "base": "d913ed68b9dd77a4c7308510bfc9b87a810d34c1793225337a9fcfaded00e2bb",
       "replaces": true
+    },
+    "apps/desktop-publisher/src/desktop-auto-update-environment.d.mts": {
+      "base": "fdf4edf4dd2b628434106c1dd080ab393689427bda0629cdc3c1d0d60d1ae2c8",
+      "replaces": true
+    },
+    "apps/desktop/scripts/desktop-publication-summary.ts": {
+      "base": "352a39998bb76fbc452297ad9a1d1555be6a104a5fb8d72cb60ccd9c0e1c6ee2",
+      "replaces": true
     }
   },
   "excluded": {

@@ -33,6 +33,18 @@ const TARGETS: Partial<Record<DesktopPackageTargetName, {
   'win-x64': { platform: 'win32', arch: 'x64' },
 }
 
+/**
+ * Whether the managed update feed accepts this target. The deb/rpm and pkg targets ship outside
+ * it, so their names are absent from the table above.
+ * @param name Packaged target name.
+ * @returns True when the target publishes through the managed feed.
+ */
+type ManagedUploadTarget = 'mac-arm64' | 'mac-x64' | 'win-x64'
+
+function isManagedTarget(name: DesktopPackageTargetName): name is ManagedUploadTarget {
+  return name === 'mac-arm64' || name === 'mac-x64' || name === 'win-x64'
+}
+
 /** Filesystem and environment inputs used to validate one upload. */
 export interface DesktopUploadPlanOptions {
   /** Publish only the installer at its fixed download URL, replacing the previous object. */
@@ -164,10 +176,9 @@ export async function createDesktopUploadPlan(
   targetName: DesktopPackageTargetName,
   options: DesktopUploadPlanOptions = {},
 ): Promise<DesktopUploadPlan> {
+  if (!isManagedTarget(targetName)) throw new Error(`desktop upload: unsupported target ${String(targetName)}`)
   const target = TARGETS[targetName]
-  if (target === undefined) {
-    throw new Error(`desktop upload: unsupported target ${String(targetName)}`)
-  }
+  if (target === undefined) throw new Error(`desktop upload: unsupported target ${String(targetName)}`)
   const update = resolveDesktopUploadConfig(options.environment ?? process.env, target.platform, target.arch)
   const release = await validateDesktopUploadFiles(targetName, options)
   return { ...release, bucket: update.bucket, secretIdEnvName: update.secretIdEnvName, secretKeyEnvName: update.secretKeyEnvName }
@@ -180,7 +191,9 @@ export async function createDesktopUploadPlan(
  * @returns Verified artifacts and build identity.
  */
 export async function validateDesktopUploadFiles(targetName: DesktopPackageTargetName, options: DesktopUploadPlanOptions) {
+  if (!isManagedTarget(targetName)) throw new Error(`desktop upload: unsupported target ${String(targetName)}`)
   const target = TARGETS[targetName]
+  if (target === undefined) throw new Error(`desktop upload: unsupported target ${String(targetName)}`)
   const environment = options.environment ?? process.env
   const repositoryRoot = options.repositoryRoot ?? REPOSITORY_ROOT
   const appRoot = options.appRoot ?? APP_ROOT

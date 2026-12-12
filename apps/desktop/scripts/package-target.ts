@@ -5,7 +5,6 @@ import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node
 import { parseArgs } from 'node:util'
 import { join, resolve } from 'node:path'
 import {
-  desktopBuildRecordFilename,
   resolveDesktopAutoUpdateConfig,
 } from '@deepseek-ai/dsh-desktop-publisher/desktop-auto-update-environment.mjs'
 import { desktopArtifactOutput, desktopTargetBuildPaths, type DesktopBuildTarget } from './desktop-build-paths.mjs'
@@ -184,7 +183,8 @@ function writeReleaseRecord(
   const packaged = resolveDesktopBuildCommit(environment)
   // A Linux package carries no updater feed, so it records no destination.
   const update = target.managedUpdates ? resolveDesktopAutoUpdateConfig(environment, target.platform, target.arch) : undefined
-  const recordPath = join(artifactsRoot, desktopBuildRecordFilename(target.name))
+  // The completion record name is local: upstream's helper covers only the managed feed targets.
+  const recordPath = join(artifactsRoot, `${target.name}-release.json`)
   const temporaryPath = `${recordPath}.tmp`
   writeFileSync(temporaryPath, `${JSON.stringify({
     schemaVersion: 1,
@@ -484,7 +484,7 @@ export async function packageTarget(
   const packArguments = packConcurrency === undefined ? [] : ['--concurrency', String(packConcurrency)]
   const buildPaths = desktopTargetBuildPaths(target.name, environment)
   if (!invocation.prepareOnly && !invocation.unsigned && !invocation.skipNotarization) {
-    const releaseRecordPath = join(buildPaths.artifacts, desktopBuildRecordFilename(target.name))
+    const releaseRecordPath = join(buildPaths.artifacts, `${target.name}-release.json`)
     rmSync(releaseRecordPath, { force: true })
     rmSync(`${releaseRecordPath}.tmp`, { force: true })
   }

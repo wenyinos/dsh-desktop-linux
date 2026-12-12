@@ -52,7 +52,7 @@ const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
 const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet
 const TARGET_PLATFORM = desktopTargetPlatform(resolveDesktopBuildTarget()).platform
 /** The Electron executable of the prepared distribution, used as the Node runtime for the bundled dsh. */
-const NODE = preparedElectronExecutable(BUILD_PATHS.electron, TARGET_PLATFORM)
+const NODE = preparedElectronExecutable(BUILD_PATHS.electron, TARGET_PLATFORM === 'freebsd' ? 'linux' : TARGET_PLATFORM)
 /**
  * Node executable that runs the runtime installation. The FreeBSD Electron distribution's
  * child_process patching crashes the install scripts' probes (koffi's prebuild check spawns the

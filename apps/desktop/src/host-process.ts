@@ -257,7 +257,8 @@ export class DesktopHostProcess {
    */
   private launchNode(): string {
     if (process.platform !== 'freebsd') return this.node
-    const stub = this.packageManager === undefined ? undefined : join(this.packageManager.nodeBin, 'node')
+    const packageManager = this.options.packageManager
+    const stub = packageManager === undefined ? undefined : join(packageManager.nodeBin, 'node')
     return stub !== undefined && existsSync(stub) ? stub : this.node
   }
 

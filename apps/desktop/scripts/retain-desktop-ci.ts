@@ -28,7 +28,7 @@ export function resolveDesktopRetentionRunner(env: NodeJS.ProcessEnv): string {
   const target = resolveDesktopBuildTarget(env)
   // The runner mapping describes the managed update feed, which the deb/rpm and pkg targets ship
   // outside; their release workflows never resolve this label.
-  if (target !== 'mac-arm64' && target !== 'mac-x64' && target !== 'win-x64') {
+  if (target !== 'mac-arm64' && target !== 'mac-x64' && target !== 'win-x64' && target !== 'linux-x64') {
     throw new Error(`desktop retention: ${target} is not a managed-feed release target`)
   }
   const routes = desktopPublishRunnersSchema.parse(JSON.parse(required(env, 'DESKTOP_PUBLISH_RUNNERS')))
@@ -50,7 +50,7 @@ export async function retainDesktopCi(env: NodeJS.ProcessEnv, appRoot = resolve(
   const target = resolveDesktopBuildTarget(env)
   // A retained record describes the managed update feed, which the deb/rpm and pkg targets ship
   // outside; their release workflows retain their own artifacts instead.
-  if (target !== 'mac-arm64' && target !== 'mac-x64' && target !== 'win-x64') {
+  if (target !== 'mac-arm64' && target !== 'mac-x64' && target !== 'win-x64' && target !== 'linux-x64') {
     throw new Error(`desktop retention: ${target} is not a managed-feed release target`)
   }
   const runnerLabel = resolveDesktopRetentionRunner(env)
