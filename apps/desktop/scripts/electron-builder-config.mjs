@@ -95,14 +95,9 @@ export function createElectronBuilderConfig(
   // directory there turns a working WASM engine into a startup failure, which the packaged-runtime
   // smoke reproduces. macOS and Windows select the engine their own package already carries.
   // Builder glob rules read braces as single-character wildcards, so each name is spelled out.
-  const dshFileFilters = ['**/*', ...packagesLinux ? [
-    '!**/@deepseek-ai/libreoffice-kit-darwin-*/**',
-    '!**/@deepseek-ai/libreoffice-kit-darwin-*',
-    '!**/@deepseek-ai/libreoffice-kit-win32-*/**',
-    '!**/@deepseek-ai/libreoffice-kit-win32-*',
-    '!**/@deepseek-ai/libreoffice-kit-linux-*/**',
-    '!**/@deepseek-ai/libreoffice-kit-linux-*',
-  ] : []]
+  // The runtime file policy keeps only the selected Office engine, and the prepared tree holds
+  // nothing else to exclude; packing it verbatim keeps the ASAR inventory equal to the descriptor.
+  const dshFileFilters = ['**/*']
   let primaryRuntimeDestination
   let dshDestination
   let windowsCode = []
@@ -198,17 +193,6 @@ export function createElectronBuilderConfig(
       { from: buildPaths.dsh, to: 'dsh', filter: dshFileFilters },
       // electron-builder excludes a source directory's root node_modules.
       { from: join(buildPaths.dsh, 'node_modules'), to: 'dsh/node_modules', filter: dshFileFilters },
-      // The same exclusion from the app directory, so a native engine name cannot reach the
-      // archive through any other collection route either. Contents are excluded as well: a
-      // copied child would recreate the directory the kit tests for.
-      ...packagesLinux ? [
-        '!**/@deepseek-ai/libreoffice-kit-darwin-*/**',
-        '!**/@deepseek-ai/libreoffice-kit-darwin-*',
-        '!**/@deepseek-ai/libreoffice-kit-win32-*/**',
-        '!**/@deepseek-ai/libreoffice-kit-win32-*',
-        '!**/@deepseek-ai/libreoffice-kit-linux-*/**',
-        '!**/@deepseek-ai/libreoffice-kit-linux-*',
-      ] : [],
     ],
     asarUnpack: unpack,
     extraResources: [

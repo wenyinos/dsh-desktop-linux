@@ -161,7 +161,7 @@ jobs:
         with:
           release: '15.1'
           arch: x86_64
-          mem: 10240
+          mem: 12288
           cpu: 4
           envs: 'DSH_TAG DSH_VERSION DSH_UPSTREAM DSH_ELECTRON_URL DSH_ELECTRON_SHA256 DSH_ELECTRON_VERSION DSH_GATE_CONCURRENCY'
           run: |
