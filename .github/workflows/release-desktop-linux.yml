@@ -337,7 +337,7 @@ jobs:
           root="$SOURCE_ROOT/apps/desktop/.desktop-build/targets/${{ matrix.target }}/artifacts"
           mkdir -p "$GITHUB_WORKSPACE/linux-artifacts"
           if [ -d "$root" ]; then
-            find "$root" -maxdepth 1 -type f \( -name '*.deb' -o -name '*.rpm' \) \
+            find "$root" -maxdepth 1 -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) \
               -exec cp -v {} "$GITHUB_WORKSPACE/linux-artifacts/" \;
           fi
           ls -la "$GITHUB_WORKSPACE/linux-artifacts"

@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util'
 import { downloadArtifact } from '@electron/get'
 import extractZip from 'extract-zip'
 import { readPrimaryRuntime } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
-import { desktopTargetPlatform, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+import { desktopTargetPlatform, preparedElectronExecutable, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 import { packagingStep } from './packaging-step.mjs'
 import { preparePrimaryRuntime } from './prepare-primary-runtime.ts'
 import { prepareDesktopCli } from './prepare-cli.ts'
@@ -20,20 +20,11 @@ const RUNTIME_ROOT = BUILD_PATHS.runtime
 
 type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
 
+/** Extract the target Electron distribution and return its embedded Node version. */
 /** Build-only members of the FreeBSD Electron package that the application never loads. */
 const FREEBSD_ELECTRON_EXCLUSIONS = new Set([
   'node_headers', 'mksnapshot', 'chromedriver', 'v8_context_snapshot_generator', 'gen',
 ])
-
-/**
- * Path segments from the extracted archive root to the Electron executable.
- * @param platform - Target platform of the prepared distribution.
- * @returns Segments relative to the extraction directory.
- */
-function electronExecutableSegments(platform: DesktopTarget['platform']): readonly string[] {
-  if (platform === 'darwin') return ['Electron.app', 'Contents', 'MacOS', 'Electron']
-  return [platform === 'win32' ? 'electron.exe' : 'electron']
-}
 
 /**
  * Copy the FreeBSD system Electron distribution into the target build root.
@@ -69,30 +60,6 @@ function prepareFreebsdElectron(): void {
 }
 
 /**
- * Prepare the target Electron distribution from the downloaded archive or the FreeBSD system
- * package, and return the Node version it embeds.
- * @param target - Platform and architecture of the prepared payload.
- * @returns The Node version the prepared Electron reports.
- */
-async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
-  if (platform === 'freebsd') {
-    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'install:freebsd-electron', async () => prepareFreebsdElectron())
-  }
-  else {
-    const require = createRequire(import.meta.url)
-    const { version } = require('electron/package.json') as { version: string }
-    const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
-      () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
-    rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
-    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
-  }
-  const executable = join(BUILD_PATHS.electron, ...electronExecutableSegments(platform))
-  return execFileSync(executable, ['-p', 'process.versions.node'], {
-    encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
-  }).trim()
-}
-
-/**
  * Read the version a staged package manifest declares.
  * @param manifestPath - Path of the staged package's manifest.
  * @returns The declared version.
@@ -103,6 +70,26 @@ function stagedPackageVersion(manifestPath: string): string {
     throw new Error(`desktop runtime: ${manifestPath} declares no version`)
   }
   return manifest.version
+}
+
+async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
+  if (platform === 'freebsd') {
+    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'install:freebsd-electron', async () => prepareFreebsdElectron())
+    const executable = preparedElectronExecutable(BUILD_PATHS.electron, 'linux')
+    return execFileSync(executable, ['-p', 'process.versions.node'], {
+      encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    }).trim()
+  }
+  const require = createRequire(import.meta.url)
+  const { version } = require('electron/package.json') as { version: string }
+  const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
+    () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
+  rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
+  await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
+  const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)
+  return execFileSync(executable, ['-p', 'process.versions.node'], {
+    encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+  }).trim()
 }
 
 function prepareCli({ platform, arch }: DesktopTarget): void {

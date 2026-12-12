@@ -70,23 +70,56 @@ export function desktopTargetBuildPaths(target, environment = process.env) {
 /**
  * Return the platform and architecture of the payload one release target prepares.
  * Windows is prepared as x64 only, so this differs from the build host on an arm64 Windows machine.
- * A FreeBSD target runs on the FreeBSD Electron distribution, whose layout and windowing are the
- * Linux ones; its `platform` stays `freebsd` because the runtime, native rebuilds, and the FreeBSD
- * package assembly all key off it.
  * @param {'mac-arm64' | 'mac-x64' | 'win-x64' | 'linux-x64' | 'linux-arm64' | 'freebsd-x64'} target - Supported Desktop target name.
- * @returns {{ platform: 'darwin' | 'win32' | 'linux' | 'freebsd', arch: 'arm64' | 'x64' }} Platform and architecture of the prepared payload.
+ * @returns {{ platform: 'darwin' | 'win32' | 'linux', arch: 'arm64' | 'x64' }} Platform and architecture of the prepared payload.
  */
 export function desktopTargetPlatform(target) {
   assertSupportedTarget(target)
   const targets = /** @type {const} */ ({
-    'mac-arm64': { platform: 'darwin', arch: 'arm64' },
-    'mac-x64': { platform: 'darwin', arch: 'x64' },
-    'win-x64': { platform: 'win32', arch: 'x64' },
     'linux-x64': { platform: 'linux', arch: 'x64' },
     'linux-arm64': { platform: 'linux', arch: 'arm64' },
     'freebsd-x64': { platform: 'freebsd', arch: 'x64' },
+    'mac-arm64': { platform: 'darwin', arch: 'arm64' },
+    'mac-x64': { platform: 'darwin', arch: 'x64' },
+    'win-x64': { platform: 'win32', arch: 'x64' },
   })
   return targets[target]
+}
+
+/**
+ * Locate Electron in the extracted distribution used by preparation and runtime smoke tests.
+ * @param {string} directory Extracted Electron directory.
+ * @param {'darwin' | 'linux' | 'win32'} platform Target operating system.
+ * @returns {string} Electron executable path.
+ */
+export function preparedElectronExecutable(directory, platform) {
+  return join(directory, {
+    darwin: 'Electron.app/Contents/MacOS/Electron',
+    linux: 'electron',
+    win32: 'electron.exe',
+  }[platform])
+}
+
+/**
+ * Locate the executable and resources installed by electron-builder's directory target.
+ * @param {string} artifacts Target artifact output directory.
+ * @param {import('./desktop-build-paths.mjs').DesktopBuildTarget} target Desktop build target.
+ * @returns {{ executable: string, resources: string }} Paths used to smoke the assembled application.
+ */
+export function unpackedDesktopPaths(artifacts, target) {
+  assertSupportedTarget(target)
+  if (target === 'win-x64') {
+    const root = join(artifacts, 'win-unpacked')
+    return { executable: join(root, 'DeepSeek Harness.exe'), resources: join(root, 'resources') }
+  }
+  // Linux and FreeBSD assemble through electron-builder's Linux path; the unpacked directory
+  // carries the architecture suffix for non-default architectures, so arm64 differs from x64.
+  if (target.startsWith('linux-') || target === 'freebsd-x64') {
+    const root = join(artifacts, target === 'linux-arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked')
+    return { executable: join(root, 'deepseek-harness'), resources: join(root, 'resources') }
+  }
+  const root = join(artifacts, target === 'mac-arm64' ? 'mac-arm64' : 'mac', 'DeepSeek Harness.app', 'Contents')
+  return { executable: join(root, 'MacOS', 'DeepSeek Harness'), resources: join(root, 'Resources') }
 }
 
 /**
