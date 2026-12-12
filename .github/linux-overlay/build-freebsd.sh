@@ -79,6 +79,21 @@ pkg install -y "$electron_package"
 electron_root="/usr/local/share/electron${DSH_ELECTRON_VERSION%%.*}"
 [ -d "$electron_root" ] || fail "the installed Electron distribution is not at $electron_root"
 
+# The pinned package links the sndio soname current when it was built, and the ports tree has
+# since moved that soname. Provide the linked name from the installed library so the Node-mode
+# probe can load Electron; the package itself ships no Electron and uses the user's own copy.
+wanted=$(readelf -d "$electron_root/electron" 2>/dev/null \
+  | awk '/NEEDED/ && /libsndio\.so/ {gsub(/[\[\]]/, "", $5); print $5}' | head -1)
+if [ -n "$wanted" ] && [ ! -e "/usr/local/lib/$wanted" ]; then
+  available=$(ls /usr/local/lib/libsndio.so.* 2>/dev/null | head -1)
+  if [ -n "$available" ]; then
+    ln -s "$available" "/usr/local/lib/$wanted"
+    echo "linked $available as /usr/local/lib/$wanted for the Electron probe"
+  else
+    fail "Electron needs $wanted and no libsndio is installed"
+  fi
+fi
+
 step "Downloading the upstream source archive"
 rm -rf "$source_root"
 mkdir -p "$source_root"
