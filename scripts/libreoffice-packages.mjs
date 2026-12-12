@@ -13,6 +13,9 @@ import { isAbsolute, join, relative, sep } from 'node:path'
  * @throws {Error} When the kit manifest does not declare a native engine for the target.
  */
 export function selectOfficeEngine(manifest, target) {
+  // The kit declares no FreeBSD engine and the package ships no complete Office payload, so the
+  // WASM engine stands in and the feature reports itself unavailable at run time.
+  if (target.platform === 'freebsd') return 'wasm'
   const native = target.platform === 'linux' ? `linux-${target.arch}-glibc` : `${target.platform}-${target.arch}`
   const name = `@deepseek-ai/libreoffice-kit-${native}`
   if (!Object.hasOwn(manifest.optionalDependencies ?? {}, name)) {
