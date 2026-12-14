@@ -2,7 +2,7 @@
   "authoredAgainst": "9c2670d3bce5275e0d1610272958121af87787bb",
   "files": {
     ".gitignore": {
-      "base": "66dc834592a4b585c0f77d24bdc7ed6c9eda630005ebe2e06209f42c5a017c42",
+      "base": "00e67a6ba63a0b69621d644d19ed0b0ef8553a59df445fb0834b3c458be56678",
       "replaces": true
     },
     "apps/desktop/.env.freebsd.example": {
@@ -10,7 +10,7 @@
       "replaces": false
     },
     "apps/desktop/.env.linux.example": {
-      "base": "364e949b45e4406afa10e09d076afc3f98f92848f0016661b18d76890e3e57f3",
+      "base": "fa22edcad80a54fdb4e5fccf6549d79bd1dfbe1f8595f551362f685b4f333661",
       "replaces": true
     },
     "apps/desktop/cli/dsh-linux": {
@@ -22,7 +22,7 @@
       "replaces": true
     },
     "apps/desktop/package.json": {
-      "base": "d0a0274e6a3278ebb05fc4bf4418ab9d492facb5dc87fbb8533cacfefcde1722",
+      "base": "f361c532660a662e08e3b79d765cfa205fa5f2e59a6a5aeb8349a45b85c26970",
       "replaces": true,
       "merge": true
     },
@@ -119,7 +119,7 @@
       "replaces": false
     },
     "apps/desktop/scripts/package-target.ts": {
-      "base": "088614d6c6698c91084514c4d6198ba1180a5b5e60d2c48ffe4f2b7b03de9eae",
+      "base": "26087f996463fa7cdd2b30b39b34346b60e16737f9bdc6d9ae453973eecb89f7",
       "replaces": true
     },
     "apps/desktop/scripts/patch-sharp-glib-symbols.ts": {
@@ -267,7 +267,7 @@
       "replaces": true
     },
     "package.json": {
-      "base": "e436b6128ab30f8b20f556c6ab6ff8901c052a47f7bce9d34157caf16625306c",
+      "base": "c2d0a753ea9c069dcd761222beab685f30a61ab00c557693d52d41443945b078",
       "replaces": true,
       "merge": true
     },
