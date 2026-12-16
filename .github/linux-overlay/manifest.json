@@ -10,7 +10,7 @@
       "replaces": false
     },
     "apps/desktop/.env.linux.example": {
-      "base": "fa22edcad80a54fdb4e5fccf6549d79bd1dfbe1f8595f551362f685b4f333661",
+      "base": "364e949b45e4406afa10e09d076afc3f98f92848f0016661b18d76890e3e57f3",
       "replaces": true
     },
     "apps/desktop/cli/dsh-linux": {

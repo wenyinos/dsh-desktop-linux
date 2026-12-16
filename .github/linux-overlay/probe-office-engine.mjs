@@ -31,6 +31,8 @@ const DEFAULT_ENGINE = '@deepseek-ai/libreoffice-kit-linux-x64-glibc'
  * @returns Every indexed path, slash-separated.
  */
 function asarPaths(archivePath) {
+  // Electron's archive shim intercepts opens on .asar paths; read the raw container instead.
+  process.noAsar = true
   const handle = openSync(archivePath, 'r')
   try {
     const preamble = Buffer.alloc(16)
