@@ -38,7 +38,9 @@ export ASSUME_ALWAYS_YES=yes
 export DSH_TELEMETRY_DISABLED=1
 # The bundled runtime compiles native addons from source here: node-pty publishes no FreeBSD
 # prebuild, and node-gyp takes the system Node headers instead of downloading a matching set.
-export npm_config_nodedir=/usr/local
+# It goes in the user npmrc because npm warns that the npm_config_ environment form of an
+# unknown setting will fail in a future major version.
+printf 'nodedir=/usr/local\n' >> "$HOME/.npmrc"
 # Electron must come from the installed FreeBSD distribution, never a download, and nothing may
 # fetch browser binaries during dependency installation.
 export ELECTRON_SKIP_BINARY_DOWNLOAD=1
