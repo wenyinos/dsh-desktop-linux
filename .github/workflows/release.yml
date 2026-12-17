@@ -8,9 +8,7 @@
 name: Release (dsh)
 
 on:
-  pull_request:
-  push:
-    branches: [master]
+  # The fork never publishes npm packages, so the automatic triggers stay off; run manually if ever needed.
   workflow_dispatch:
 
 permissions:

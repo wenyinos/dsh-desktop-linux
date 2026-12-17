@@ -326,6 +326,8 @@
     "site/poster.html": "Site content for this fork; the build reads none of it.",
     "apps/desktop/scripts/desktop-auto-update-environment.d.mts": "upstream 0.3.0 moved this module into @deepseek-ai/dsh-desktop-publisher; the build tree uses that package, so the fork copy stays out of the overlay",
     "apps/desktop/scripts/desktop-auto-update-environment.mjs": "upstream 0.3.0 moved this module into @deepseek-ai/dsh-desktop-publisher; the build tree uses that package, so the fork copy stays out of the overlay",
-    "apps/desktop/tests/desktop-auto-update-environment.spec.ts": "upstream 0.3.0 moved the module this spec covers into @deepseek-ai/dsh-desktop-publisher; the fork keeps only its local test copy"
+    "apps/desktop/tests/desktop-auto-update-environment.spec.ts": "upstream 0.3.0 moved the module this spec covers into @deepseek-ai/dsh-desktop-publisher; the fork keeps only its local test copy",
+    ".github/workflows/release.yml": "upstream npm release workflow; the fork never publishes npm packages, so its automatic triggers are off",
+    ".github/workflows/release-vendor.yml": "upstream npm vendor release workflow; the fork never publishes npm packages, so its automatic triggers are off"
   }
 }
