@@ -22,7 +22,7 @@
       "replaces": true
     },
     "apps/desktop/package.json": {
-      "base": "6905bfe2d36434a5581df06c308f2e16e47cf0659cfb687396742ac3c6ac7386",
+      "base": "6217452a0a5c4f78bf379ced3f78343bf003b7fa8f1d1637ce200d1038f8cc17",
       "replaces": true,
       "merge": true
     },
@@ -267,7 +267,7 @@
       "replaces": true
     },
     "package.json": {
-      "base": "6867a341ebbbe917d4a538eecaa4c42ff9ae48aab1ee8590c99798906919ad68",
+      "base": "192c19d692611205a585752c727dafabb04da6425b3b6a74462e3c8113c0f635",
       "replaces": true,
       "merge": true
     },
