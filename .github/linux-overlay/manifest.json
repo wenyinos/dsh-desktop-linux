@@ -94,6 +94,10 @@
       "base": "1cbcd49dea9443d242d0699970df9da4245fe39193cd8b101d7bfe933491db51",
       "replaces": true
     },
+    "apps/desktop/scripts/desktop-upload-plan.ts": {
+      "base": "d989cbe9c66880b4f47eb967744bfa29c69ca16ce43132edaec6e0fe9d339e01",
+      "replaces": true
+    },
     "apps/desktop/scripts/electron-builder-config.mjs": {
       "base": "1d82d86b15b5e4da2574ace23a96d8b685fe6410b15c4c02bb8437c0e161f42b",
       "replaces": true
