@@ -24,12 +24,12 @@ const APP_ROOT = resolve(import.meta.dirname, '..')
 const REPOSITORY_ROOT = resolve(APP_ROOT, '..', '..')
 
 // The fork adds arm64 Linux and FreeBSD package targets, but the managed update feed serves only
-// macOS and Windows; the deb/rpm and pkg packages ship through ordinary package channels. Upload
-// code narrows to these names before it reads feed metadata or payload filenames.
-type ManagedUploadTarget = 'mac-arm64' | 'mac-x64' | 'win-x64' | 'win-arm64'
+// the upstream targets; the arm64 Linux deb/rpm and FreeBSD pkg packages ship through ordinary
+// package channels. Upload code narrows to these names before it reads feed metadata or filenames.
+type ManagedUploadTarget = 'mac-arm64' | 'mac-x64' | 'win-x64' | 'win-arm64' | 'linux-x64'
 
 function isManagedTarget(name: DesktopPackageTargetName): name is ManagedUploadTarget {
-  return name === 'mac-arm64' || name === 'mac-x64' || name === 'win-x64' || name === 'win-arm64'
+  return name === 'mac-arm64' || name === 'mac-x64' || name === 'win-x64' || name === 'win-arm64' || name === 'linux-x64'
 }
 
 /** Filesystem and environment inputs used to validate one upload. */
