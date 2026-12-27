@@ -8,6 +8,7 @@ import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import { adoptMovedAppImage, installLinuxAppImageEntry } from './linux-appimage-entry.ts'
 import { fileURLToPath } from 'node:url'
@@ -56,6 +57,7 @@ import { connectDesktopWelcome, type DesktopWelcomeBackend } from './welcome-bac
 import { DesktopUpdateJournal } from './update-journal.ts'
 import { DesktopUpdatePreparationError } from './update-error.ts'
 import { DesktopUpdateSchedule, resolveDesktopUpdateScheduleConfig } from './update-schedule.ts'
+import { checkGitHubReleaseUpdate } from './github-release-check.ts'
 import { desktopUpdateErrorSummary, presentDesktopUpdate } from './update-presentation.ts'
 import { desktopErrorState } from './startup-error.ts'
 import { resetCredentialsDocument } from '@deepseek-ai/dsh-credentials-local/document-recovery'
@@ -857,6 +859,43 @@ async function main(): Promise<void> {
 
   const updateSchedule = new DesktopUpdateSchedule(updates, resolveDesktopUpdateScheduleConfig(process.env))
 
+  // A Linux or FreeBSD package ships without an electron-updater feed, so the coordinator reports no
+  // packaged update source. Fall back to this fork's GitHub Releases and offer the page for a manual
+  // download; nothing here downloads or installs on the user's behalf.
+  const hasPackagedUpdateFeed = (): boolean => app.isPackaged && existsSync(join(process.resourcesPath, 'app-update.yml'))
+  const STANDALONE_UPDATE_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000
+  let standaloneCheckedAt = 0
+  let standaloneNotifiedVersion: string | undefined
+  const showReleaseUpdate = async (version: string, url: string): Promise<void> => {
+    const result = await ordinaryMessageBox({ type: 'info', title: locale.messages.updateCheckTitle,
+      message: formatDesktopMessage(locale.messages.updateReleaseAvailable, { version }),
+      detail: locale.messages.updateReleaseAvailableDetail,
+      buttons: [locale.messages.updateOpenReleasePage, locale.messages.updateLater], defaultId: 0, cancelId: 1 })
+    if (result.response === 0) await shell.openExternal(url).catch(() => undefined)
+  }
+  const checkStandaloneUpdate = async (manual: boolean): Promise<void> => {
+    const now = Date.now()
+    if (!manual && now - standaloneCheckedAt < STANDALONE_UPDATE_CHECK_INTERVAL_MS) return
+    standaloneCheckedAt = now
+    const result = await checkGitHubReleaseUpdate({ currentVersion: app.getVersion() })
+    if (result.kind === 'update') {
+      if (!manual && standaloneNotifiedVersion === result.version) return
+      standaloneNotifiedVersion = result.version
+      await showReleaseUpdate(result.version, result.url)
+      return
+    }
+    if (!manual) return
+    if (result.kind === 'current') {
+      await ordinaryMessageBox({ type: 'info', title: locale.messages.updateCheckTitle,
+        message: locale.messages.updateCurrent,
+        detail: formatDesktopMessage(locale.messages.updateCurrentDetail, { version: app.getVersion() }),
+        buttons: [locale.messages.updateAcknowledge], cancelId: 0 })
+      return
+    }
+    await ordinaryMessageBox({ type: 'error', title: locale.messages.updateCheckTitle,
+      message: locale.messages.updateCheckFailed, buttons: [locale.messages.updateAcknowledge], cancelId: 0 })
+  }
+
   const downloadUpdate = async (version: string, revision = updates.revision): Promise<DesktopUpdateState> => {
     void track('desktop_upgrade_click', {})
     updateJournal?.action('download-requested')
@@ -1134,6 +1173,10 @@ async function main(): Promise<void> {
   let policyAuthenticationQueued = false
   /** Present check results only while their captured channel revision remains current. */
   const openUpdatePrompt = (manual = false): Promise<void> => {
+    if (!hasPackagedUpdateFeed()) {
+      if (manual) updateJournal?.action('check-requested')
+      return checkStandaloneUpdate(manual)
+    }
     if (channelState?.error !== undefined) {
       return showConfigurationError()
     }
@@ -1274,7 +1317,10 @@ async function main(): Promise<void> {
 
   const automaticCheck = (): void => {
     if (!quitting) void mandatoryPolicy?.check('foreground-or-resume').catch((error: unknown) => { console.error(error) })
-    if (!quitting) void updateSchedule.check().catch((error: unknown) => { console.error(error) })
+    if (!quitting) {
+      const check = hasPackagedUpdateFeed() ? updateSchedule.check() : checkStandaloneUpdate(false)
+      void check.catch((error: unknown) => { console.error(error) })
+    }
   }
   powerMonitor.on('resume', automaticCheck)
   app.on('will-quit', () => {

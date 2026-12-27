@@ -86,6 +86,13 @@ gh workflow run release-desktop-freebsd.yml --ref master -f force=true
 
 两条工作流发布到**同一个** GitHub Release，可以并行执行：一条上传 deb 与 rpm，另一条上传 pkg，各自只替换自己的产物。运行打包的内容就是 overlay 清单列出的文件，因此写进本仓库的修复会与 Linux 完全一样地进入 FreeBSD 包——不存在也不需要源码同步步骤。
 
+## 应用内更新检查
+
+FreeBSD 安装包不携带 electron-updater 更新源，无法自行安装更新。当不存在 `app-update.yml`
+时，外壳改为查询本仓库的 GitHub Releases Atom 源，将最新的 `dsh-v*` tag 与已安装版本比较，
+若存在更新的发布则给出该 tag 发布页的链接，由用户手动下载。检查最多每 12 小时一次，也可通过
+「检查更新」手动触发，且永远不会自动下载或安装。Linux 安装包出于同样原因采用相同行为。
+
 ## 当前限制
 
 - 无 Office 转换：WASM 引擎已打进包，但既不解包也未被验证（见上文）。

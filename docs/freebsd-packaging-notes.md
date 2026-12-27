@@ -141,6 +141,15 @@ deb and rpm, the other the pkg, and each replaces only its own assets. A run pac
 the overlay manifest lists, so a fix written into this tree reaches the FreeBSD package
 exactly as it reaches the Linux one — no source synchronization step exists or is needed.
 
+## In-application update check
+
+The FreeBSD package ships without an electron-updater feed, so it cannot install updates on its
+own. When no `app-update.yml` is present the shell instead queries this repository's GitHub
+Releases Atom feed, compares the newest `dsh-v*` tag with the installed version, and — on a newer
+release — offers a link to that tag's release page for a manual download. It checks at most once
+every 12 hours and on demand from **Check for Updates**, and never downloads or installs
+automatically. The Linux packages behave the same way for the same reason.
+
 ## Current limitations
 
 - No Office conversion: the WASM engine is packaged but never unpacked or exercised (see

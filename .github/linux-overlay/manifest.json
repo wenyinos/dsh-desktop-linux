@@ -166,8 +166,16 @@
       "base": "1b598e3ded51ea0ddc6d1d029115b68cfada2d799d06d27324d36c4dd8485043",
       "replaces": true
     },
+    "apps/desktop/src/github-release-check.ts": {
+      "base": null,
+      "replaces": false
+    },
     "apps/desktop/src/host-process.ts": {
       "base": "13cc109e4365d9c621723f22c05fce1621e8a9a29e93f8e7e0ea185de02b1058",
+      "replaces": true
+    },
+    "apps/desktop/src/locale.ts": {
+      "base": "ab4354a663b98be1fd9205dc3252da48ebdf078b36898f4e3d2d92b0555ffbfb",
       "replaces": true
     },
     "apps/desktop/src/main.ts": {

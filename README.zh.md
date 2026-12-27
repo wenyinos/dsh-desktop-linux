@@ -10,7 +10,7 @@
 > - **全平台下载（含 Linux）**：[上游发布页](https://github.com/deepseek-ai/deepseek-harness/releases)。除非确实需要本仓库的 Linux 安装包，请优先使用上游。
 > - **本仓库增加的内容**：仅 Linux 与 FreeBSD 打包支持，在构建时叠加到上游源码压缩包之上。参见 [Linux 支持来源](apps/desktop/README.zh.md#linux-support-source) 与 [FreeBSD 打包注意事项](docs/freebsd-packaging-notes.zh.md)。
 >
-> Linux 与 FreeBSD 安装包发布在[本仓库的 releases](https://github.com/wenyinos/dsh-desktop-linux/releases)，未签名，且不包含应用内更新；升级请安装更新的包。
+> Linux 与 FreeBSD 安装包发布在[本仓库的 releases](https://github.com/wenyinos/dsh-desktop-linux/releases)，未签名。它们不携带 electron-updater 更新源；应用会检查本仓库的 GitHub Releases（最多每 12 小时一次，也可通过「检查更新」手动触发），发现新版本时给出该版本发布页链接，由用户手动下载安装。不会自动下载或安装。
 
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 

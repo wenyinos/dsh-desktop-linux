@@ -10,7 +10,7 @@ English | [中文](README.zh.md)
 > - **Downloads for every platform, including Linux:** [upstream releases](https://github.com/deepseek-ai/deepseek-harness/releases). Prefer those unless you specifically need a Linux package from this repository.
 > - **What this repository adds:** the Linux and FreeBSD packaging support only, applied over an upstream source archive at build time. See [Linux support source](apps/desktop/README.md#linux-support-source) and [FreeBSD packaging notes](docs/freebsd-packaging-notes.md).
 >
-> Linux and FreeBSD packages are published on [this repository's releases](https://github.com/wenyinos/dsh-desktop-linux/releases), are unsigned, and carry no in-application update; upgrade by installing a newer package.
+> Linux and FreeBSD packages are published on [this repository's releases](https://github.com/wenyinos/dsh-desktop-linux/releases) and are unsigned. They ship no electron-updater feed; instead the app checks this repository's GitHub Releases (at most once every 12 hours, and on demand from **Check for Updates**) and, when a newer version is published, offers a link to its release page for a manual download and install. Nothing is downloaded or installed automatically.
 
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 
