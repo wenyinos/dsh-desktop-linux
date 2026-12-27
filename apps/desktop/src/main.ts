@@ -1370,7 +1370,6 @@ async function main(): Promise<void> {
     devToolsF12Shortcut,
   ]
   const refreshApplicationMenu = (): void => {
-  const refreshApplicationMenu = (): void => {
     const items = (): MenuItemConstructorOptions[] => {
       if (process.platform === 'win32') return windowsDevToolsShortcuts
       // The hidden Quit menu item registers Ctrl+Q for the custom Linux caption.
