@@ -2,7 +2,11 @@
   "authoredAgainst": "9c2670d3bce5275e0d1610272958121af87787bb",
   "files": {
     ".gitignore": {
-      "base": "00e67a6ba63a0b69621d644d19ed0b0ef8553a59df445fb0834b3c458be56678",
+      "base": "e763a821d1843b24de6b28b6dc88b683ce7e9c126cd255cc1941decaebc9bf8d",
+      "replaces": true
+    },
+    "apps/desktop-publisher/src/desktop-auto-update-environment.d.mts": {
+      "base": "938423e74481247dede2c55f9e921db841e7e4906397e9794a59065d64257781",
       "replaces": true
     },
     "apps/desktop/.env.freebsd.example": {
@@ -22,7 +26,7 @@
       "replaces": true
     },
     "apps/desktop/package.json": {
-      "base": "6217452a0a5c4f78bf379ced3f78343bf003b7fa8f1d1637ce200d1038f8cc17",
+      "base": "1c9c6eefeebf82e6bd4bde2bcb5d06b59ff5023dc2442733a8b2a9f4481486e5",
       "replaces": true,
       "merge": true
     },
@@ -63,15 +67,15 @@
       "replaces": false
     },
     "apps/desktop/scripts/desktop-build-paths.d.mts": {
-      "base": "8c7dc41d76279f4f9a815d534803009f2e25cf8689d8a424a8696b91defdff16",
+      "base": "11c94bc34cbafab9c2eba6b496d9c003f0481d0090d06ce7456d21766ae855cb",
       "replaces": true
     },
     "apps/desktop/scripts/desktop-build-paths.mjs": {
-      "base": "8e85fb259981104c0773c6ba7913e4e23fab1bd12fa6a07df2f7ed71ebcc0f83",
+      "base": "ec19a53bd89f0cd4380a19f74d0ac22a649913a890682097a29508d69420469a",
       "replaces": true
     },
     "apps/desktop/scripts/desktop-build-version-discovery.ts": {
-      "base": "c0b37d8446e68aafb39590963726a76480f1bf6236997a39b30befde2a75cad3",
+      "base": "7474e5788b99de1bada428aefdf7c41fe501963dbf62dab001628ac07386ebe7",
       "replaces": true
     },
     "apps/desktop/scripts/desktop-package-environment.d.mts": {
@@ -82,16 +86,16 @@
       "base": "a0e59968aed76e4e20d1fc1674d4c40d7f3d92ced94c5d30110e4099200d3937",
       "replaces": true
     },
-    "apps/desktop/scripts/desktop-toolchain-preflight.ts": {
-      "base": "db379d51e53bd6c7427175fc07811289b1896a09eced72011de98578babf35f0",
+    "apps/desktop/scripts/desktop-publication-summary.ts": {
+      "base": "77a94ddee91302b310887d3ff7ccb35df0e4ecd772dcd11c91c4b761849adcc5",
       "replaces": true
     },
-    "apps/desktop/scripts/desktop-upload-plan.ts": {
-      "base": "17812b7969791f45a4270f8ab92f2122619a12870fd49bc509b116e860bf7421",
+    "apps/desktop/scripts/desktop-toolchain-preflight.ts": {
+      "base": "1cbcd49dea9443d242d0699970df9da4245fe39193cd8b101d7bfe933491db51",
       "replaces": true
     },
     "apps/desktop/scripts/electron-builder-config.mjs": {
-      "base": "34689073a4efcbf82ca34691793e6540798e421c6ac378f6697351f0be440f81",
+      "base": "1d82d86b15b5e4da2574ace23a96d8b685fe6410b15c4c02bb8437c0e161f42b",
       "replaces": true
     },
     "apps/desktop/scripts/freebsd-package.ts": {
@@ -119,7 +123,7 @@
       "replaces": false
     },
     "apps/desktop/scripts/package-target.ts": {
-      "base": "26087f996463fa7cdd2b30b39b34346b60e16737f9bdc6d9ae453973eecb89f7",
+      "base": "8d4ac83809e9311c84fb72160e6c759df0f8f558c8cd956e0dd259ab93eefe80",
       "replaces": true
     },
     "apps/desktop/scripts/patch-sharp-glib-symbols.ts": {
@@ -131,15 +135,15 @@
       "replaces": true
     },
     "apps/desktop/scripts/prepare-dsh.ts": {
-      "base": "a755a69fbe024a279545b39ad4c9f603ffc95e0d455fe838f2cc96e97ea6d8c3",
+      "base": "2daa09c6b4ac0d80cc4c43c705c410af6f6b2cb4a6aaf9b447f5495bb4b2bc7f",
       "replaces": true
     },
     "apps/desktop/scripts/prepare-primary-runtime.ts": {
-      "base": "0a03dad5fa6388d7ffac343de8a4ccc3a1d7b8f9fccb6d0a399bb4e5fd69281c",
+      "base": "4d2f2e5b389c604ba427dc40f030564a5dd357f4fb174b5a662125984e95b1ad",
       "replaces": true
     },
     "apps/desktop/scripts/prepare-runtime.ts": {
-      "base": "803fd1473f4f626584cf99ddbac738b1d0ffbf843d5664465f5fc272c5b7c135",
+      "base": "27f3fb613b338a0face7cc0472a57b871e34a78a1c737b5b05831d4e4ada42a3",
       "replaces": true
     },
     "apps/desktop/scripts/render-linux-icons.ts": {
@@ -147,47 +151,35 @@
       "replaces": false
     },
     "apps/desktop/scripts/retain-desktop-ci.ts": {
-      "base": "0d42a08c2623bd82a55cafa2924264a5370c7e6a26836727ebfd52e0abfdd837",
-      "replaces": true
-    },
-    "apps/desktop/scripts/smoke-packaged-runtime.ts": {
-      "base": "23940179230cfce02f2f7ea132f19d393bf14bbf8a1e4cad0c79bedf79b03fab",
+      "base": "bb9836b1429d461a2f79085ba6c8c8c274f0756445440eb44712dbb724f43a4b",
       "replaces": true
     },
     "apps/desktop/scripts/smoke-prepared-runtime.ts": {
-      "base": "4a1df61860865203e516bcf81e3412a82e7bac5503ae6a843d9882c8511dc03b",
+      "base": "a33b8ae138d7aca52822702c3a24db2719ab0c3b74d6b56f75fc70024748c0eb",
       "replaces": true
     },
     "apps/desktop/scripts/smoke-runtime.ts": {
       "base": "1b598e3ded51ea0ddc6d1d029115b68cfada2d799d06d27324d36c4dd8485043",
       "replaces": true
     },
-    "apps/desktop/scripts/upload-target.ts": {
-      "base": "04cbebd248d447f3d2300299709cf94fc8418c2a9c0a5fd9ed0bdfed04f1021b",
-      "replaces": true
-    },
     "apps/desktop/src/host-process.ts": {
-      "base": "7b07699286c3f67a64dc8b9242f10cfd3633d856c0b37315cee2839cdc7df305",
+      "base": "13cc109e4365d9c621723f22c05fce1621e8a9a29e93f8e7e0ea185de02b1058",
       "replaces": true
     },
     "apps/desktop/src/main.ts": {
-      "base": "48161b42c0f01bbea4d3b523b77e20e45c7335a2818efd9b54da717842f30068",
+      "base": "6bed94ce154d782df0f4a53b324b466a41f1b6776a079f14af85e57a0375024a",
       "replaces": true
     },
     "apps/desktop/src/project-manager.ts": {
-      "base": "dec78a0bea660867e9f5edc58552ff3d93728419c28cf293925536e46121e086",
+      "base": "e7d426d1ae865f7a772d47f2696f59b927845410a7628ce76dfdeec845dee234",
       "replaces": true
     },
     "apps/desktop/src/tray-icon-path.ts": {
       "base": null,
       "replaces": false
     },
-    "apps/desktop/src/tray.ts": {
-      "base": "b638b310c86775db9a3c19b9db89b2fe097ae7dcf813497edfe0d612a5027a7b",
-      "replaces": true
-    },
     "apps/desktop/tests/desktop-build-paths.spec.ts": {
-      "base": "3119142a7c92213468fd563caf9d21a620fb77115b53a5f22d9a4ee110f7b498",
+      "base": "c6ef0808a6b9fc8919c9758890f4666e2e386fce6df527752fca052084b5a753",
       "replaces": true
     },
     "apps/desktop/tests/desktop-package-environment.spec.ts": {
@@ -203,7 +195,7 @@
       "replaces": true
     },
     "apps/desktop/tests/installer-packaging.spec.ts": {
-      "base": "6b15acf3324e8aee81d5dc27bf86ce81f77c173f3c252fb0255b91121b074275",
+      "base": "7c754d4bf9ef4f51264bd5df1cc867a0694df1775b7132113a6115da18dd2894",
       "replaces": true
     },
     "apps/desktop/tests/office-engine-presence-fixup.spec.ts": {
@@ -211,7 +203,7 @@
       "replaces": false
     },
     "apps/desktop/tests/package-target.spec.ts": {
-      "base": "ae76c92201c1685df94e841157eddc36a36eee0b3583d59a1f2958924e5ff246",
+      "base": "de5b70072e524dbde6ffe1b2bb2faf721990997251a46860351bdd4a8963264c",
       "replaces": true
     },
     "apps/desktop/tests/tray-icon-path.spec.ts": {
@@ -267,12 +259,16 @@
       "replaces": true
     },
     "package.json": {
-      "base": "192c19d692611205a585752c727dafabb04da6425b3b6a74462e3c8113c0f635",
+      "base": "2ce65914db8accaea025371e645737258cb90282f124febbeca654c6dcd0d09a",
       "replaces": true,
       "merge": true
     },
     "packages/boot/app-boot/src/profile-resolution/resolver.ts": {
       "base": "ccc4090d48c502ad7adaee20e7010d17de46e3c171808ca23b3dfd16fb1519e2",
+      "replaces": true
+    },
+    "packages/util/ripgrep/src/index.ts": {
+      "base": "d913ed68b9dd77a4c7308510bfc9b87a810d34c1793225337a9fcfaded00e2bb",
       "replaces": true
     },
     "patches/node-pty@1.2.0-beta.15.patch": {
@@ -281,18 +277,6 @@
     },
     "scripts/libreoffice-packages.mjs": {
       "base": "da520d7d6a30a9549c63961a3f80ba6149048f89635fa769761a5094f9c3c7a7",
-      "replaces": true
-    },
-    "packages/util/ripgrep/src/index.ts": {
-      "base": "d913ed68b9dd77a4c7308510bfc9b87a810d34c1793225337a9fcfaded00e2bb",
-      "replaces": true
-    },
-    "apps/desktop-publisher/src/desktop-auto-update-environment.d.mts": {
-      "base": "fdf4edf4dd2b628434106c1dd080ab393689427bda0629cdc3c1d0d60d1ae2c8",
-      "replaces": true
-    },
-    "apps/desktop/scripts/desktop-publication-summary.ts": {
-      "base": "352a39998bb76fbc452297ad9a1d1555be6a104a5fb8d72cb60ccd9c0e1c6ee2",
       "replaces": true
     }
   },

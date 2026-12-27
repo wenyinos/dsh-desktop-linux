@@ -3,6 +3,7 @@
 import { resolveMacOSSignatureCacheDirectory } from './macos-signature-cache-directory.mjs'
 import { packagingStep } from './packaging-step.mjs'
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -39,6 +40,7 @@ import { desktopRuntimeFileExclusion } from './runtime-file-policy.ts'
 import { verifyAppCastHelper } from './verify-app-cast-helper.ts'
 import { buildCuaAnimator } from './build-cua-animator.ts'
 import { verifyWindowsCuaHelper } from './verify-windows-cua-helper.ts'
+import { readCuaApplication } from '../../../scripts/cua-helper/payload.ts'
 import { downloadRuntimeNpmPackage } from '../../../scripts/primary-runtime/prepare.ts'
 import { selectOfficeEngine } from '../../../scripts/libreoffice-packages.mjs'
 
@@ -50,16 +52,18 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
 const RUNTIME_ROOT = BUILD_PATHS.runtime
 const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
 const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet
-const TARGET_PLATFORM = desktopTargetPlatform(resolveDesktopBuildTarget()).platform
+const TARGET = desktopTargetPlatform(resolveDesktopBuildTarget())
 /** The Electron executable of the prepared distribution, used as the Node runtime for the bundled dsh. */
-const NODE = preparedElectronExecutable(BUILD_PATHS.electron, TARGET_PLATFORM === 'freebsd' ? 'linux' : TARGET_PLATFORM)
+const NODE = preparedElectronExecutable(BUILD_PATHS.electron, TARGET.platform === 'freebsd' ? 'linux' : TARGET.platform)
 /**
  * Node executable that runs the runtime installation. The FreeBSD Electron distribution's
  * child_process patching crashes the install scripts' probes (koffi's prebuild check spawns the
  * running executable), so the host Node runs them there; the addons compile against stable
  * Node-API and the packaged Electron loads them unchanged.
  */
-const INSTALL_NODE = TARGET_PLATFORM === 'freebsd' ? process.execPath : NODE
+const INSTALL_NODE = TARGET.platform === 'freebsd' ? process.execPath : NODE
+// A Windows host may not run the target CPU, so pnpm runs under the workspace Electron of the same release.
+const BUILD_NODE = TARGET.platform === 'win32' ? createRequire(import.meta.url)('electron') as string : INSTALL_NODE
 const PNPM = join(RUNTIME_ROOT, 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs')
 
 function manifestVersion(path: string, subject: string): string {
@@ -93,7 +97,7 @@ function runPnpm(args: readonly string[]): Promise<void> {
     const userConfig = join(config, 'npmrc')
     mkdirSync(config, { recursive: true })
     writeFileSync(userConfig, '')
-    const child = spawn(INSTALL_NODE, [
+    const child = spawn(BUILD_NODE, [
       '--expose-internals',
       PNPM,
       `--config.registry=${registry}`,
@@ -103,6 +107,8 @@ function runPnpm(args: readonly string[]): Promise<void> {
       '--config.enable-global-virtual-store=false',
       `--config.userconfig=${userConfig}`,
       command,
+      `--os=${TARGET.platform}`,
+      `--cpu=${TARGET.arch}`,
       ...commandArgs,
     ], {
       cwd: BUILD_ROOT,
@@ -113,7 +119,8 @@ function runPnpm(args: readonly string[]): Promise<void> {
         NPM_CONFIG_REGISTRY: registry,
         NPM_CONFIG_STORE_DIR: STORE_ROOT,
         NPM_CONFIG_USERCONFIG: userConfig,
-        ...desktopNodeEnvironment(INSTALL_NODE, join(RUNTIME_ROOT, 'bin'), {}),
+        npm_config_arch: TARGET.arch,
+        ...desktopNodeEnvironment(BUILD_NODE, join(RUNTIME_ROOT, 'bin'), {}),
         PATH: `${join(RUNTIME_ROOT, 'bin')}${delimiter}${process.env.PATH ?? ''}`,
         XDG_CACHE_HOME: join(PNPM_BUILD_STATE, 'cache'),
         XDG_CONFIG_HOME: config,
@@ -186,7 +193,7 @@ async function main(): Promise<void> {
     // including the WASM one — for Linux, macOS, and Windows only and rejects other hosts when
     // an Office feature runs, so the engine package is absent there and the feature reports
     // itself unavailable instead.
-    if (TARGET_PLATFORM !== 'freebsd'
+    if (TARGET.platform !== 'freebsd'
       && !existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
       throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
     }
@@ -206,7 +213,8 @@ async function main(): Promise<void> {
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:cua-animator',
         async () => { buildCuaAnimator(DSH_OUTPUT_ROOT, target) })
     }
-    if (process.platform === 'darwin' && process.env.DSH_DESKTOP_UNSIGNED !== '1') {
+    if (target.platform === 'darwin' && process.env.DSH_DESKTOP_UNSIGNED !== '1') {
+      readCuaApplication(join(DSH_OUTPUT_ROOT, 'node_modules/@deepseek-ai/dsh-cua-macos/native/bin', `darwin-${target.arch}`))
       const cacheDirectory = resolveMacOSSignatureCacheDirectory(process.env, BUILD_PATHS.root)
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:dsh-native', () => signMacOSRuntime(DSH_OUTPUT_ROOT, resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory))
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:primary-native', () => signMacOSRuntime(join(RUNTIME_ROOT, 'primary-runtime'), resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory, 'primary'))
@@ -214,7 +222,7 @@ async function main(): Promise<void> {
     // sharp's prebuilt libvips statically links its own glib, and Electron's GTK glib claims the
     // addon's glib imports first; renaming them keeps image attachments off the system glib. It
     // changes the shipped bytes, so it runs before the integrity descriptor is written.
-    if (TARGET_PLATFORM === 'linux') {
+    if (TARGET.platform === 'linux') {
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:sharp-glib-symbols', async () => {
         const patched = patchSharpGlibSymbols(DSH_OUTPUT_ROOT)
         process.stdout.write(`desktop runtime: isolated sharp's bundled glib in ${String(patched.length)} file(s)\n`)
@@ -223,7 +231,7 @@ async function main(): Promise<void> {
     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:manifests', () => prepareRuntimeManifests(DSH_OUTPUT_ROOT))
     // The FreeBSD payload has no locked Python runtime to execute; its smoke checks are skipped
     // here and the workspace dependency tool reports the payload unavailable when called.
-    if (TARGET_PLATFORM !== 'freebsd') {
+    if (TARGET.platform !== 'freebsd') {
       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:primary-smoke', async () => smokePrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime')))
     }
     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:write-descriptor', async () => {
