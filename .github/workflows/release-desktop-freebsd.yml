@@ -157,7 +157,9 @@ jobs:
           # The 0.2.2 build runs several ts.Program and tsdown gates at once; four of them
           # exhaust the VM's memory and the kernel kills the largest child. Two keep the peak
           # inside the allocation below.
-          DSH_GATE_CONCURRENCY: '2'
+          # 0.4.0's host compiler gates exceed the 12 GB VM peak at two workers; serial gates
+          # trade build time for a stable memory ceiling.
+          DSH_GATE_CONCURRENCY: '1'
         with:
           release: '15.1'
           arch: x86_64
