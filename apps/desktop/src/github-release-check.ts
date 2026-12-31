@@ -58,7 +58,9 @@ export function isAllowedReleaseUrl(url: string, repository: string = DEFAULT_RE
 }
 
 /**
- * Read the tag and page URL of every entry in a GitHub releases Atom feed.
+ * Read the tag and page URL of every entry in a GitHub releases Atom feed. The entry title is
+ * the release display name ("DeepSeek Harness 0.4.0-rc.2"), so the tag comes from the alternate
+ * link's `/releases/tag/<tag>` path instead.
  * @param xml - Feed body.
  * @returns Entries in feed order; malformed entries are skipped.
  */
@@ -66,9 +68,11 @@ export function parseReleaseAtom(xml: string): Array<{ tag: string; url: string 
   const entries: Array<{ tag: string; url: string }> = []
   for (const match of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gu)) {
     const body = match[1] ?? ''
-    const title = /<title>([^<]+)<\/title>/u.exec(body)?.[1]?.trim()
     const href = /<link[^>]*rel="alternate"[^>]*href="([^"]+)"/u.exec(body)?.[1]
-    if (title !== undefined && title !== '' && href !== undefined) entries.push({ tag: title, url: href })
+    if (href === undefined) continue
+    const path = /\/releases\/tag\/([^/?#]+)$/u.exec(href)?.[1]
+    if (path === undefined) continue
+    entries.push({ tag: decodeURIComponent(path), url: href })
   }
   return entries
 }
